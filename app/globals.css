@@ -587,6 +587,38 @@ nav {
   opacity: 0.88;
   transform: translateY(-1px);
 }
+/* Hamburger icon — hidden on desktop, shown on mobile */
+.nav-hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 10px;
+  z-index: 110;
+}
+.hamburger-bar {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--xs-text-primary);
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+.hamburger-bar.open:nth-child(1) {
+  transform: translateY(7px) rotate(45deg);
+}
+.hamburger-bar.open:nth-child(2) {
+  opacity: 0;
+}
+.hamburger-bar.open:nth-child(3) {
+  transform: translateY(-7px) rotate(-45deg);
+}
 @media (max-width: 900px) {
   nav {
     padding: 16px 20px;
@@ -594,6 +626,74 @@ nav {
   .nav-links {
     display: none;
   }
+  .nav-cta-desktop {
+    display: none;
+  }
+  .nav-hamburger {
+    display: flex;
+  }
+}
+
+/* Mobile drawer — slides down from below the nav */
+.mobile-drawer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--xs-bg-primary);
+  z-index: 99;
+  padding: 100px 32px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-12px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  overflow-y: auto;
+}
+.mobile-drawer.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.mobile-drawer-links {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 32px;
+  display: flex;
+  flex-direction: column;
+}
+.mobile-drawer-links li {
+  border-bottom: 1px solid var(--xs-border-subtle);
+}
+.mobile-drawer-links a {
+  display: block;
+  padding: 22px 0;
+  font-family: var(--font-outfit), sans-serif;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--xs-text-primary);
+  text-decoration: none;
+}
+.mobile-drawer-cta {
+  display: inline-flex;
+  align-self: stretch;
+  justify-content: center;
+  align-items: center;
+  font-family: var(--font-outfit), sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0C0C0C;
+  background: var(--xs-accent-orange);
+  padding: 18px 28px;
+  border-radius: 9999px;
+  text-decoration: none;
+  margin-top: 20px;
 }
 
 /* Footer for SCFS */
