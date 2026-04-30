@@ -1,101 +1,138 @@
 import { ImageResponse } from "next/og";
 import { flameSrc } from "@/lib/images";
 
-// Image metadata
-export const alt = "Sales Coach for Startups";
+export const alt = "XScribe AI — X is a black box. I built a light.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-// Force static generation at build time
-export const dynamic = "force-static";
+// Load a single weight of a Google Font as an ArrayBuffer.
+// We use the Google Fonts CSS API with a `text` param so the returned
+// font file only contains the glyphs we actually render — keeps it small.
+async function loadGoogleFont(
+  family: string,
+  weight: number,
+  text: string,
+): Promise<ArrayBuffer> {
+  const familyParam = family.replace(/ /g, "+");
+  const cssUrl = `https://fonts.googleapis.com/css2?family=${familyParam}:wght@${weight}&text=${encodeURIComponent(
+    text,
+  )}`;
 
-export default async function OpengraphImage() {
+  // The User-Agent matters: Google serves different formats based on it.
+  // A modern browser UA gets us woff2, which Satori handles correctly.
+  const cssRes = await fetch(cssUrl, {
+    headers: {
+      "User-Agent":
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    },
+  });
+  if (!cssRes.ok) {
+    throw new Error(
+      `Failed to fetch Google Fonts CSS for ${family} ${weight}: ${cssRes.status}`,
+    );
+  }
+  const css = await cssRes.text();
+
+  const fontUrlMatch = css.match(/src:\s*url\((https:\/\/[^)]+)\)/);
+  if (!fontUrlMatch) {
+    throw new Error(`Could not parse font URL for ${family} ${weight}`);
+  }
+
+  const fontRes = await fetch(fontUrlMatch[1]);
+  if (!fontRes.ok) {
+    throw new Error(
+      `Failed to fetch font file for ${family} ${weight}: ${fontRes.status}`,
+    );
+  }
+  return fontRes.arrayBuffer();
+}
+
+export default async function Image() {
+  const title = "X is a black box.";
+  const subtitle =
+    "XScribe AI shows you exactly how X measures your authority.";
+  const eyebrow = "XSCRIBE AI";
+
+  // Pre-load every weight we need, in parallel.
+  const [outfitBold, outfitSemibold, dmSansRegular] = await Promise.all([
+    loadGoogleFont("Outfit", 700, title),
+    loadGoogleFont("Outfit", 600, eyebrow),
+    loadGoogleFont("DM Sans", 400, subtitle),
+  ]);
+
   return new ImageResponse(
     (
       <div
         style={{
           width: "100%",
           height: "100%",
-          background: "#0C0C0C",
-          backgroundImage:
-            "radial-gradient(ellipse 60% 50% at 50% 30%, rgba(249,115,22,0.10) 0%, transparent 65%)",
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          padding: "80px",
-          fontFamily: "sans-serif",
+          background:
+            "radial-gradient(ellipse 55% 45% at 50% 38%, rgba(249,115,22,0.12) 0%, #0C0C0C 65%)",
+          color: "#EBEBEB",
+          padding: "64px",
+          // Fallback family for any text not explicitly styled.
+          fontFamily: "DM Sans",
         }}
       >
-        {/* Flame mark */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={flameSrc}
-          width="120"
-          height="156"
           alt=""
-          style={{ marginBottom: 48 }}
+          width={220}
+          height={295}
+          style={{ marginBottom: 44 }}
         />
-
-        {/* Headline — line 1 */}
         <div
           style={{
-            fontSize: 84,
+            fontSize: 80,
+            fontFamily: "Outfit",
             fontWeight: 700,
             letterSpacing: "-0.02em",
+            marginBottom: 24,
             color: "#EBEBEB",
-            lineHeight: 1.05,
-            textAlign: "center",
-            display: "flex",
           }}
         >
-          You can build anything.
+          {title}
         </div>
-
-        {/* Headline — line 2 in flame orange */}
         <div
           style={{
-            fontSize: 84,
-            fontWeight: 700,
-            letterSpacing: "-0.02em",
-            color: "#F97316",
-            lineHeight: 1.05,
-            textAlign: "center",
-            marginTop: 12,
-            display: "flex",
-          }}
-        >
-          Selling is the wall.
-        </div>
-
-        {/* Subhead */}
-        <div
-          style={{
-            fontSize: 32,
+            fontSize: 30,
+            fontFamily: "DM Sans",
             fontWeight: 400,
             color: "#B0B0B0",
-            marginTop: 48,
-            display: "flex",
+            textAlign: "center",
+            maxWidth: 860,
+            lineHeight: 1.4,
           }}
         >
-          Sales coaching for technical founders.
+          {subtitle}
         </div>
-
-        {/* Domain at bottom */}
         <div
           style={{
-            position: "absolute",
-            bottom: 48,
-            fontSize: 22,
-            fontWeight: 500,
-            color: "#6B6B6B",
-            letterSpacing: "0.02em",
-            display: "flex",
+            marginTop: 48,
+            fontSize: 18,
+            fontFamily: "Outfit",
+            fontWeight: 600,
+            letterSpacing: "0.2em",
+            textTransform: "uppercase",
+            color: "#F97316",
           }}
         >
-          salescoachforstartups.com
+          {eyebrow}
         </div>
       </div>
     ),
-    size
+    {
+      ...size,
+      fonts: [
+        { name: "Outfit", data: outfitBold, weight: 700, style: "normal" },
+        { name: "Outfit", data: outfitSemibold, weight: 600, style: "normal" },
+        { name: "DM Sans", data: dmSansRegular, weight: 400, style: "normal" },
+      ],
+    },
   );
 }
