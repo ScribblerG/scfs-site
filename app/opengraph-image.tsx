@@ -19,11 +19,12 @@ async function loadGoogleFont(
   )}`;
 
   // The User-Agent matters: Google serves different formats based on it.
-  // A modern browser UA gets us woff2, which Satori handles correctly.
+  // Satori only supports TTF/OTF/WOFF — NOT WOFF2 — so we send an IE 11 UA,
+  // which predates WOFF2 support and forces Google to return TTF.
   const cssRes = await fetch(cssUrl, {
     headers: {
       "User-Agent":
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+        "Mozilla/5.0 (Windows NT 6.1; WOW64; Trident/7.0; AS; rv:11.0) like Gecko",
     },
   });
   if (!cssRes.ok) {
@@ -33,9 +34,14 @@ async function loadGoogleFont(
   }
   const css = await cssRes.text();
 
-  const fontUrlMatch = css.match(/src:\s*url\((https:\/\/[^)]+)\)/);
+  // Match the TTF/OTF URL specifically. Format string will be "truetype" or "opentype".
+  const fontUrlMatch = css.match(
+    /src:\s*url\((https:\/\/[^)]+)\)\s*format\(['"](truetype|opentype)['"]\)/,
+  );
   if (!fontUrlMatch) {
-    throw new Error(`Could not parse font URL for ${family} ${weight}`);
+    throw new Error(
+      `Could not parse TTF/OTF font URL for ${family} ${weight}. Got CSS: ${css.slice(0, 200)}`,
+    );
   }
 
   const fontRes = await fetch(fontUrlMatch[1]);
